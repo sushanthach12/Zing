@@ -1,0 +1,21 @@
+/** Pikaicons (free set, MIT). Import icons only from here. */
+export { AlertCircleIcon } from "./alert-circle-icon";
+export { ArrowRightIcon } from "./arrow-right-icon";
+export { ChatIcon } from "./chat-icon";
+export { ChatSolidIcon } from "./chat-solid-icon";
+export { CheckCircleIcon } from "./check-circle-icon";
+export { ChevronLeftIcon } from "./chevron-left-icon";
+export { CloseIcon } from "./close-icon";
+export { EyeOffIcon } from "./eye-off-icon";
+export { EyeOnIcon } from "./eye-on-icon";
+export { GoogleIcon } from "./google-icon";
+export { ImageIcon } from "./image-icon";
+export { LightningIcon } from "./lightning-icon";
+export { LogOutIcon } from "./log-out-icon";
+export { MoreIcon } from "./more-icon";
+export { PlusIcon } from "./plus-icon";
+export { SearchIcon } from "./search-icon";
+export { SendIcon } from "./send-icon";
+export { TrashIcon } from "./trash-icon";
+export { UserIcon } from "./user-icon";
+export { UserSolidIcon } from "./user-solid-icon";

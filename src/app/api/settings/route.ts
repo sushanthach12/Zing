@@ -1,35 +1,17 @@
-import getCurrentUser from '@/actions/get-current-user';
-import prismadb from '@/lib/prismadb';
-import { NextResponse } from 'next/server';
+import { z } from "zod";
 
-export async function POST(req: Request) {
-  try {
-    const currentUser = await getCurrentUser();
+import { container } from "@/di/container";
+import { handleApi, parseBody, requireUser } from "@/server/api-handler";
 
-    const body = await req.json();
+const bodySchema = z.object({
+  name: z.string().trim().min(1),
+  image: z.url({ protocol: /^https$/ }).nullable(),
+});
 
-    const { name, image } = body;
+export const POST = (request: Request) =>
+  handleApi(async () => {
+    const user = await requireUser();
+    const profile = await parseBody(request, bodySchema);
 
-    if (!currentUser?.id) {
-      return new NextResponse('Unauthorized', { status: 401 });
-    }
-
-    if (!name || !image) {
-      return new NextResponse('Missing required fields', { status: 400 });
-    }
-
-    const updatedUser = await prismadb.user.update({
-      where: {
-        id: currentUser.id,
-      },
-      data: {
-        name,
-        image,
-      },
-    });
-
-    return NextResponse.json(updatedUser);
-  } catch (error) {
-    return new NextResponse('Internal Server Error', { status: 500 });
-  }
-}
+    return Response.json(await container.updateProfile(user.id, profile));
+  });

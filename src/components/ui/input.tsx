@@ -1,43 +1,20 @@
-"use client";
+import * as React from "react";
+import { cn } from "@/lib/utils";
 
-import clsx from "clsx";
-import { FC } from "react"
-import { UseFormRegister, FieldValues, FieldErrors } from "react-hook-form";
-
-interface InputProps {
-    id: string;
-    label: string;
-    type?: string;
-    required?: boolean;
-    placeholder?: string;
-    register: UseFormRegister<FieldValues>;
-    errors: FieldErrors;
-    disabled?: boolean;
+function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+  return (
+    <input
+      type={type}
+      data-slot="input"
+      className={cn(
+        "h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30",
+        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
-const Input: FC<InputProps> = ({ id, label, type, required, disabled, errors, register }) => {
-
-    return <div>
-        <label
-            htmlFor={id}
-            className="block text-sm font-medium text-gray-900 leading-6"
-        >
-            {label}
-        </label>
-        <div className="mt-2">
-            <input
-                id={id}
-                type={type}
-                autoComplete={id}
-                disabled={disabled}
-                {...register(id, { required })}
-                className={clsx("form-input block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-sky-600 sm:text-sm sm:leading-6", 
-                    errors[id] && "focus:ring-rose-500",
-                    disabled && "opacity-50 cursor-default"
-                )}
-            />
-        </div>
-    </div>
-}
-
-export default Input;
+export { Input };

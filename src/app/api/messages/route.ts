@@ -1,83 +1,34 @@
-import { NextResponse } from 'next/server';
+import { z } from "zod";
 
-import getCurrentUser from '@/actions/get-current-user';
-import prismadb from '@/lib/prismadb';
-import { pusherServer } from '@/lib/pusher';
+import { container } from "@/di/container";
+import {
+  handleApi,
+  parseBody,
+  requireUser,
+  unwrap,
+} from "@/server/api-handler";
 
-export const POST = async (req: Request) => {
-  try {
-    const currentUser = await getCurrentUser();
+const bodySchema = z.object({
+  conversationId: z.string().min(1),
+  message: z.string().optional(),
+  image: z.url({ protocol: /^https$/ }).optional(),
+});
 
-    const body = await req.json();
+export const POST = (request: Request) =>
+  handleApi(async () => {
+    const user = await requireUser();
+    const { conversationId, message, image } = await parseBody(
+      request,
+      bodySchema,
+    );
 
-    const { message, image, conversationId } = body;
-
-    if (!currentUser?.id || !currentUser?.email) {
-      return new NextResponse('Unauthorized', { status: 401 });
-    }
-
-    const newMessage = await prismadb.message.create({
-      data: {
-        body: message,
-        image,
-        conversation: {
-          connect: {
-            id: conversationId,
-          },
-        },
-        sender: {
-          connect: {
-            id: currentUser.id,
-          },
-        },
-        seen: {
-          connect: {
-            id: currentUser.id,
-          },
-        },
-      },
-      include: {
-        sender: true,
-        seen: true,
-      },
-    });
-
-    const updatedConversation = await prismadb.conversation.update({
-      where: {
-        id: conversationId,
-      },
-      data: {
-        lastMessageAt: new Date(),
-        messages: {
-          connect: {
-            id: newMessage.id,
-          },
-        },
-      },
-      include: {
-        users: true,
-        messages: {
-          include: {
-            seen: true,
-          },
-        },
-      },
-    });
-
-    await pusherServer.trigger(conversationId, 'messages:new', newMessage);
-
-    const lastMessage =
-      updatedConversation.messages[updatedConversation.messages.length - 1];
-
-    updatedConversation.users.map((user) => {
-      pusherServer.trigger(user.email!, 'conversation:update', {
-        id: conversationId,
-        messages: [lastMessage],
-      });
-    });
-
-    return NextResponse.json(newMessage);
-  } catch (error) {
-    return new NextResponse('Internal Server Error', { status: 500 });
-  }
-};
+    return Response.json(
+      unwrap(
+        await container.sendMessage(user.id, {
+          conversationId,
+          body: message ?? null,
+          image: image ?? null,
+        }),
+      ),
+    );
+  });

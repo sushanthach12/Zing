@@ -1,42 +1,22 @@
-import prismadb from '@/lib/prismadb';
-import CryptoJS from 'crypto-js';
-import { NextResponse } from 'next/server';
+import { z } from "zod";
 
-export async function POST(req: Request) {
-  try {
-    const body = await req.json();
+import { container } from "@/di/container";
+import { handleApi, parseBody, unwrap } from "@/server/api-handler";
 
-    const { name, email, password } = body;
+const bodySchema = z.object({
+  name: z.string().trim().min(1),
+  email: z.email(),
+  // bcrypt ignores everything past 72 bytes, so longer ones are refused.
+  password: z
+    .string()
+    .min(1)
+    .refine((value) => new TextEncoder().encode(value).length <= 72),
+});
 
-    if (!name || !email || !password) {
-      return new NextResponse('Missing required fields', { status: 400 });
-    }
+export const POST = (request: Request) =>
+  handleApi(async () => {
+    const input = await parseBody(request, bodySchema);
+    const user = unwrap(await container.registerUser(input));
 
-    const existingUser = await prismadb.user.findUnique({
-      where: {
-        email,
-      },
-    });
-
-    if (existingUser) {
-      return new NextResponse('User already exists', { status: 409 });
-    }
-
-    const hashedPassword = CryptoJS.AES.encrypt(
-      password,
-      process.env.CRYPTO_SECRET as string,
-    ).toString();
-
-    const user = await prismadb.user.create({
-      data: {
-        name,
-        email,
-        hashedPassword,
-      },
-    });
-
-    return NextResponse.json(user, { status: 201 });
-  } catch (error) {
-    return new NextResponse('Internal Server Error', { status: 500 });
-  }
-}
+    return Response.json(user, { status: 201 });
+  });
