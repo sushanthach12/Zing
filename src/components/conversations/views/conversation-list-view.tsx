@@ -1,7 +1,9 @@
 import Link from "next/link";
 
 import { ConversationAvatar } from "@/components/conversations/components/conversation-avatar";
+import { formatActivity } from "@/components/conversations/lib/format-activity";
 import { PlusIcon } from "@/components/icons";
+import { ListPanel } from "@/components/shared/list-panel";
 import { LocalTime } from "@/components/shared/local-time";
 import { Button } from "@/components/ui/button";
 import type { ConversationSummary } from "@/domain/entities/conversations/conversation";
@@ -20,6 +22,8 @@ export interface ConversationRow {
 
 interface ConversationListViewProps {
   readonly rows: readonly ConversationRow[];
+  readonly query: string;
+  readonly onQueryChange: (query: string) => void;
   /** Small screens show either the list or the chat, never both. */
   readonly isHiddenOnMobile: boolean;
   readonly onNewGroup: () => void;
@@ -28,25 +32,30 @@ interface ConversationListViewProps {
 /** The list of conversations. */
 export const ConversationListView = ({
   rows,
+  query,
+  onQueryChange,
   isHiddenOnMobile,
   onNewGroup,
 }: ConversationListViewProps) => (
-  <aside
-    className={cn(
-      "w-full flex-col border-r lg:flex lg:w-80 lg:shrink-0",
-      isHiddenOnMobile ? "hidden" : "flex",
-    )}
-  >
-    <header className="flex h-16 shrink-0 items-center justify-between pr-3 pl-5">
-      <h1 className="text-xl font-semibold">Messages</h1>
+  <ListPanel
+    title="Messages"
+    searchLabel="Search chats"
+    query={query}
+    onQueryChange={onQueryChange}
+    isHiddenOnMobile={isHiddenOnMobile}
+    action={
       <Button variant="ghost" size="sm" onClick={onNewGroup}>
         <PlusIcon />
         New group
       </Button>
-    </header>
-
-    {rows.length === 0 ? (
-      <p className="text-muted-foreground px-5 text-sm">
+    }
+  >
+    {rows.length === 0 && query ? (
+      <p className="text-muted-foreground px-5 py-2 text-sm">
+        No chat has that name.
+      </p>
+    ) : rows.length === 0 ? (
+      <p className="text-muted-foreground px-5 py-2 text-sm">
         No chats yet.{" "}
         <Link
           href="/users"
@@ -64,8 +73,8 @@ export const ConversationListView = ({
               href={`/conversations/${row.conversation.id}`}
               aria-current={row.isOpen ? "page" : undefined}
               className={cn(
-                "hover:bg-accent focus-visible:ring-ring/50 flex items-center gap-3 rounded-lg p-2 transition-colors outline-none focus-visible:ring-3",
-                row.isOpen && "bg-accent",
+                "focus-visible:ring-ring/50 flex items-center gap-3 rounded-lg p-2.5 transition-colors outline-none focus-visible:ring-3",
+                row.isOpen ? "bg-accent" : "hover:bg-accent/60",
               )}
             >
               <ConversationAvatar
@@ -74,13 +83,18 @@ export const ConversationListView = ({
               />
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">
-                  <span className="truncate text-sm font-medium">
+                  <span
+                    className={cn(
+                      "truncate text-[0.9375rem]",
+                      row.isUnread ? "font-bold" : "font-semibold",
+                    )}
+                  >
                     {row.title}
                   </span>
                   {row.sentAt && (
                     <LocalTime
                       date={row.sentAt}
-                      pattern="p"
+                      pattern={formatActivity}
                       className="text-muted-foreground shrink-0 text-xs tabular-nums"
                     />
                   )}
@@ -108,5 +122,5 @@ export const ConversationListView = ({
         ))}
       </ul>
     )}
-  </aside>
+  </ListPanel>
 );

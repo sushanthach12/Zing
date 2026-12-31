@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ChevronLeftIcon, MoreIcon } from "@/components/icons";
+import { ChevronLeftIcon, InfoCircleIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 
 interface ConversationHeaderViewProps {
@@ -17,8 +17,13 @@ export const ConversationHeaderView = ({
   status,
   onOpenDetails,
 }: ConversationHeaderViewProps) => (
-  <header className="flex h-16 shrink-0 items-center gap-3 border-b px-3 lg:px-5">
-    <Button asChild variant="ghost" size="icon" className="lg:hidden">
+  <header className="bg-background flex h-16 shrink-0 items-center gap-3 border-b px-3 lg:px-6">
+    <Button
+      asChild
+      variant="ghost"
+      size="icon-lg"
+      className="-ml-1 max-lg:size-11 lg:hidden"
+    >
       <Link href="/conversations" aria-label="Back to messages">
         <ChevronLeftIcon className="size-6" />
       </Link>
@@ -32,11 +37,12 @@ export const ConversationHeaderView = ({
     </div>
     <Button
       variant="ghost"
-      size="icon"
+      size="icon-lg"
+      className="text-muted-foreground max-lg:size-11"
       aria-label="Chat details"
       onClick={onOpenDetails}
     >
-      <MoreIcon className="size-6" />
+      <InfoCircleIcon className="size-6" />
     </Button>
   </header>
 );

@@ -1,5 +1,6 @@
 import type { User } from "@/domain/entities/users/user";
 import {
+  INVALID_CREDENTIALS,
   unauthorizedError,
   type DomainError,
 } from "@/domain/errors/domain-error";
@@ -22,7 +23,7 @@ export const createAuthenticateUser =
     email: string,
     password: string,
   ): Promise<Result<User, DomainError>> => {
-    const rejected = err(unauthorizedError("Invalid credentials"));
+    const rejected = err(unauthorizedError(INVALID_CREDENTIALS));
     const account = await accounts.findWithPassword(email);
 
     // Accounts created through Google have no password.

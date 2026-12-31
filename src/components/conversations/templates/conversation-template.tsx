@@ -10,6 +10,7 @@ import { describeConversation } from "@/components/conversations/lib/describe-co
 import { ComposerView } from "@/components/conversations/views/composer-view";
 import { ConversationHeaderView } from "@/components/conversations/views/conversation-header-view";
 import { DeleteDialogView } from "@/components/conversations/views/delete-dialog-view";
+import { DetailsPanelView } from "@/components/conversations/views/details-panel-view";
 import { DetailsSheetView } from "@/components/conversations/views/details-sheet-view";
 import { MessageListView } from "@/components/conversations/views/message-list-view";
 import { PhotoDialogView } from "@/components/conversations/views/photo-dialog-view";
@@ -17,7 +18,11 @@ import { useCurrentUser } from "@/components/shared/current-user-provider";
 import { PhotoUpload } from "@/components/shared/photo-upload";
 import type { Conversation } from "@/domain/entities/conversations/conversation";
 import type { Message } from "@/domain/entities/conversations/message";
+import { useDetailsPanelStore } from "@/store/use-details-panel-store";
 import { usePresenceStore } from "@/store/use-presence-store";
+
+/** Tailwind's `xl`, where the details panel fits beside the chat. */
+const HAS_ROOM_FOR_PANEL = "(min-width: 80rem)";
 
 interface ConversationTemplateProps {
   readonly conversation: Conversation;
@@ -31,7 +36,8 @@ export const ConversationTemplate = ({
 }: ConversationTemplateProps) => {
   const currentUser = useCurrentUser();
   const onlineEmails = usePresenceStore((state) => state.onlineEmails);
-  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const { isOpen: isPanelOpen, toggle: togglePanel } = useDetailsPanelStore();
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [openPhoto, setOpenPhoto] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -65,46 +71,63 @@ export const ConversationTemplate = ({
     });
   };
 
-  return (
-    <main className="flex min-w-0 flex-1 flex-col">
-      <ConversationHeaderView
-        avatar={
-          <ConversationAvatar
-            conversation={conversation}
-            otherUser={otherUser}
-          />
-        }
-        title={title}
-        status={status}
-        onOpenDetails={() => setIsDetailsOpen(true)}
-      />
-      <MessageListView
-        messages={messages}
-        currentUserId={currentUser.id}
-        endRef={endRef}
-        onOpenImage={setOpenPhoto}
-      />
-      <PhotoUpload onUploaded={sendImage}>
-        {(openPicker) => (
-          <ComposerView
-            messageField={form.register("message")}
-            onAddPhoto={openPicker}
-            onSubmit={form.handleSubmit(handleSend)}
-          />
-        )}
-      </PhotoUpload>
-
-      <DetailsSheetView
-        isOpen={isDetailsOpen}
-        onOpenChange={setIsDetailsOpen}
+  const avatar = (
+    <ConversationAvatar conversation={conversation} otherUser={otherUser} />
+  );
+  const details = {
+    conversation,
+    title,
+    status,
+    otherUser,
+    avatar: (
+      <ConversationAvatar
         conversation={conversation}
-        title={title}
-        status={status}
         otherUser={otherUser}
-        onDelete={() => {
-          setIsDetailsOpen(false);
-          setIsDeleteOpen(true);
-        }}
+        size="lg"
+      />
+    ),
+    photos: messages.flatMap(({ image }) => image ?? []).toReversed(),
+    onOpenImage: setOpenPhoto,
+    onDelete: () => {
+      setIsSheetOpen(false);
+      setIsDeleteOpen(true);
+    },
+  };
+
+  return (
+    <>
+      <main className="bg-surface flex min-w-0 flex-1 flex-col">
+        <ConversationHeaderView
+          avatar={avatar}
+          title={title}
+          status={status}
+          onOpenDetails={() =>
+            window.matchMedia(HAS_ROOM_FOR_PANEL).matches
+              ? togglePanel()
+              : setIsSheetOpen(true)
+          }
+        />
+        <MessageListView
+          messages={messages}
+          currentUserId={currentUser.id}
+          endRef={endRef}
+          onOpenImage={setOpenPhoto}
+        />
+        <PhotoUpload onUploaded={sendImage}>
+          {(openPicker) => (
+            <ComposerView
+              messageField={form.register("message")}
+              onAddPhoto={openPicker}
+              onSubmit={form.handleSubmit(handleSend)}
+            />
+          )}
+        </PhotoUpload>
+      </main>
+      {isPanelOpen && <DetailsPanelView {...details} />}
+      <DetailsSheetView
+        isOpen={isSheetOpen}
+        onOpenChange={setIsSheetOpen}
+        {...details}
       />
       <DeleteDialogView
         isOpen={isDeleteOpen}
@@ -113,6 +136,6 @@ export const ConversationTemplate = ({
         onConfirm={() => deleteConversation.mutate(conversation.id)}
       />
       <PhotoDialogView src={openPhoto} onClose={() => setOpenPhoto(null)} />
-    </main>
+    </>
   );
 };

@@ -49,7 +49,7 @@ export const LandingView = () => (
           <h1 className="text-[2.75rem] leading-[1.02] font-bold tracking-[-0.03em] sm:text-6xl lg:text-7xl">
             Connect instantly, share everything.
           </h1>
-          <p className="mt-6 max-w-[44ch] text-lg leading-relaxed text-white/90">
+          <p className="mt-6 max-w-[44ch] text-lg leading-relaxed">
             Zing is a chat app for friends and family. Messages and photos
             arrive as they are sent, right in your browser.
           </p>

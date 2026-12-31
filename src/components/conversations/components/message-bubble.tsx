@@ -33,10 +33,10 @@ export const MessageBubble = ({
   ) : (
     <p
       className={cn(
-        "w-fit rounded-2xl px-3.5 py-2 text-[0.9375rem] leading-snug wrap-anywhere whitespace-pre-wrap",
+        "w-fit rounded-2xl px-3.5 py-2 text-base leading-snug lg:text-[0.9375rem] lg:leading-normal wrap-anywhere whitespace-pre-wrap",
         isOwn
-          ? "bg-primary text-primary-foreground"
-          : "bg-secondary text-secondary-foreground",
+          ? "bg-primary text-primary-foreground rounded-tr-md"
+          : "bg-background text-foreground rounded-tl-md border",
       )}
     >
       {body}

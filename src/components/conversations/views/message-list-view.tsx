@@ -1,3 +1,6 @@
+import { Fragment } from "react";
+
+import { DayDivider } from "@/components/conversations/components/day-divider";
 import { MessageBubble } from "@/components/conversations/components/message-bubble";
 import { LocalTime } from "@/components/shared/local-time";
 import { UserAvatar } from "@/components/users";
@@ -34,7 +37,7 @@ export const MessageListView = ({
       <div
         role="log"
         aria-label="Messages"
-        className="flex min-h-full flex-col justify-end px-4 py-5 lg:px-6"
+        className="mx-auto flex min-h-full max-w-[59rem] flex-col justify-end px-4 py-5 lg:px-6"
       >
         {messages.length === 0 && (
           <p className="text-muted-foreground m-auto text-sm">
@@ -51,51 +54,56 @@ export const MessageListView = ({
               GROUP_GAP_MS;
 
           return (
-            <div
-              key={message.id}
-              className={cn(
-                "flex gap-2.5",
-                isOwn && "justify-end",
-                index > 0 && (startsGroup ? "mt-5" : "mt-1"),
-              )}
-            >
-              {!isOwn && (
-                <div className="w-10 shrink-0">
-                  {startsGroup && <UserAvatar user={message.sender} />}
-                </div>
-              )}
+            <Fragment key={message.id}>
+              <DayDivider
+                date={message.createdAt}
+                previous={previous?.createdAt}
+              />
               <div
                 className={cn(
-                  "flex max-w-[80%] min-w-0 flex-col lg:max-w-[65%]",
-                  isOwn ? "items-end" : "items-start",
+                  "flex gap-2.5",
+                  isOwn && "justify-end",
+                  index > 0 && (startsGroup ? "mt-6" : "mt-1"),
                 )}
               >
-                {startsGroup && (
-                  <p className="text-muted-foreground mb-1 flex items-baseline gap-2 text-xs">
-                    {!isOwn && (
-                      <span className="text-foreground text-sm font-medium">
-                        {message.sender.name}
-                      </span>
-                    )}
-                    <LocalTime
-                      date={message.createdAt}
-                      pattern="p"
-                      className="tabular-nums"
-                    />
-                  </p>
+                {!isOwn && (
+                  <div className="w-10 shrink-0">
+                    {startsGroup && <UserAvatar user={message.sender} />}
+                  </div>
                 )}
-                <MessageBubble
-                  body={message.body}
-                  image={message.image}
-                  isOwn={isOwn}
-                  onOpenImage={onOpenImage}
-                />
+                <div
+                  className={cn(
+                    "flex max-w-[80%] min-w-0 flex-col lg:max-w-[65%]",
+                    isOwn ? "items-end" : "items-start",
+                  )}
+                >
+                  {startsGroup && (
+                    <p className="text-muted-foreground mb-1.5 flex items-baseline gap-2 text-xs">
+                      {!isOwn && (
+                        <span className="text-foreground text-sm font-semibold">
+                          {message.sender.name}
+                        </span>
+                      )}
+                      <LocalTime
+                        date={message.createdAt}
+                        pattern="p"
+                        className="tabular-nums"
+                      />
+                    </p>
+                  )}
+                  <MessageBubble
+                    body={message.body}
+                    image={message.image}
+                    isOwn={isOwn}
+                    onOpenImage={onOpenImage}
+                  />
+                </div>
               </div>
-            </div>
+            </Fragment>
           );
         })}
         {seenBy && (
-          <p className="text-muted-foreground mt-1 text-right text-xs">
+          <p className="text-muted-foreground mt-1.5 text-right text-xs">
             Seen by {seenBy}
           </p>
         )}

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useConversationList } from "@/components/conversations/hooks/use-conversation-list";
 import { describeConversation } from "@/components/conversations/lib/describe-conversation";
 import { sortByActivity } from "@/components/conversations/lib/message-list";
+import { previewMessage } from "@/components/conversations/lib/preview-message";
 import { NewGroupTemplate } from "@/components/conversations/templates/new-group-template";
 import {
   ConversationListView,
@@ -14,6 +15,7 @@ import {
 import { useCurrentUser } from "@/components/shared/current-user-provider";
 import type { ConversationSummary } from "@/domain/entities/conversations/conversation";
 import type { User } from "@/domain/entities/users/user";
+import { includesText } from "@/lib/utils";
 import { usePresenceStore } from "@/store/use-presence-store";
 
 interface ConversationListTemplateProps {
@@ -29,6 +31,7 @@ export const ConversationListTemplate = ({
   const currentUser = useCurrentUser();
   const openId = useParams<{ conversationId?: string }>().conversationId;
   const [isNewGroupOpen, setIsNewGroupOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const onlineEmails = usePresenceStore((state) => state.onlineEmails);
   const conversations = useConversationList(
     initialConversations,
@@ -50,11 +53,10 @@ export const ConversationListTemplate = ({
         conversation,
         title,
         otherUser,
-        preview: latest
-          ? latest.image
-            ? "Sent a photo"
-            : (latest.body ?? "")
-          : "No messages yet",
+        preview: previewMessage(latest, {
+          currentUserId: currentUser.id,
+          isGroup: conversation.isGroup,
+        }),
         sentAt: latest?.createdAt ?? null,
         isUnread:
           !isOpen &&
@@ -68,7 +70,9 @@ export const ConversationListTemplate = ({
   return (
     <>
       <ConversationListView
-        rows={rows}
+        rows={rows.filter(({ title }) => includesText(title, query))}
+        query={query}
+        onQueryChange={setQuery}
         isHiddenOnMobile={Boolean(openId)}
         onNewGroup={() => setIsNewGroupOpen(true)}
       />

@@ -9,6 +9,8 @@ import GoogleProvider from "next-auth/providers/google";
 import { prisma } from "@/data/prisma-client";
 import { container } from "@/di/container";
 import { serverEnv } from "@/lib/env/server";
+import { logger } from "@/lib/logger";
+import { sessionCookie } from "@/server/session-cookie";
 
 const { GITHUB_ID, GITHUB_SECRET } = serverEnv;
 
@@ -34,10 +36,13 @@ export const authOptions: AuthOptions = {
           throw new Error("Missing credentials");
         }
 
-        const result = await container.authenticateUser(
-          credentials.email,
-          credentials.password,
-        );
+        // NextAuth sends a thrown message to the browser, so hide internal ones.
+        const result = await container
+          .authenticateUser(credentials.email, credentials.password)
+          .catch((error: unknown) => {
+            logger.error("Sign-in failed unexpectedly", { error });
+            throw new Error("Sign-in is unavailable");
+          });
         if (!result.ok) throw new Error(result.error.message);
 
         const { id, name, email, image } = result.value;
@@ -47,5 +52,6 @@ export const authOptions: AuthOptions = {
   ],
   pages: { signIn: "/sign-in", error: "/sign-in" },
   session: { strategy: "jwt" },
+  cookies: { sessionToken: sessionCookie },
   secret: serverEnv.NEXTAUTH_SECRET,
 };

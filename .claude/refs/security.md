@@ -4,6 +4,7 @@
 
 ## Sessions
 
+- The session cookie is `zing.session-token` (`server/session-cookie.ts`), with a `__Secure-` prefix over HTTPS. NextAuth's default name clashes with other apps on `localhost`.
 - Pages and layouts: `verifySession()`. API routes: `requireUser()`. Both look the user up, so a deleted account stops working at once.
 - Being signed in is not enough: use-cases also check membership.
 

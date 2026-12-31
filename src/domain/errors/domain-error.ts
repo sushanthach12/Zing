@@ -20,6 +20,9 @@ export const validationError = (message = "Missing required fields") =>
 export const unauthorizedError = (message = "Unauthorized") =>
   new DomainError("UNAUTHORIZED", message);
 
+/** Sent for a wrong email or password, so the form can tell it from an outage. */
+export const INVALID_CREDENTIALS = "Invalid credentials";
+
 /** The record does not exist, or the caller may not know that it does. */
 export const notFoundError = (message = "Conversation not found") =>
   new DomainError("NOT_FOUND", message);

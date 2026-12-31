@@ -103,9 +103,7 @@ export const AuthView = ({
             priority
           />
         </Link>
-        <h1 className="mt-4 text-center text-2xl font-bold">
-          {copy.title}
-        </h1>
+        <h1 className="mt-4 text-center text-2xl font-bold">{copy.title}</h1>
         <p className="text-muted-foreground mt-1.5 text-center text-sm">
           {copy.subtitle}
         </p>
@@ -176,7 +174,7 @@ export const AuthView = ({
           {copy.prompt}{" "}
           <Link
             href={copy.switchHref}
-            className="text-primary font-semibold underline-offset-4 hover:underline"
+            className="text-primary-strong font-semibold underline-offset-4 hover:underline"
           >
             {copy.switchLabel}
           </Link>

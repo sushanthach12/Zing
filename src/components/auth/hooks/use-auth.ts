@@ -5,7 +5,11 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
 import { chatApi } from "@/di/browser";
-import { unauthorizedError } from "@/domain/errors/domain-error";
+import {
+  INVALID_CREDENTIALS,
+  networkError,
+  unauthorizedError,
+} from "@/domain/errors/domain-error";
 
 const HOME = "/conversations";
 
@@ -28,8 +32,11 @@ export const usePasswordAuth = (mode: "sign-in" | "sign-up") => {
         email: values.email,
         password: values.password,
       });
-      if (!response?.ok || response.error) {
+      if (response?.error === INVALID_CREDENTIALS) {
         throw unauthorizedError("Email or password is incorrect");
+      }
+      if (!response?.ok || response.error) {
+        throw networkError("Sign-in is not working right now. Try again soon.");
       }
     },
     onSuccess: () => {

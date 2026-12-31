@@ -10,6 +10,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Do not generate or manage AGENTS.md.
   agentRules: false,
+  // The default corner covers "Sign out".
+  devIndicators: { position: "bottom-right" },
   experimental: {
     agentFeedback: false,
     agentUpgrade: false,

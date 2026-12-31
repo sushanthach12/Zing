@@ -36,7 +36,7 @@ export const SampleChatView = () => (
         Seen by Maya, Dad
       </p>
     </div>
-    <figcaption className="mt-3 text-center text-sm text-white/80">
+    <figcaption className="mt-3 text-center text-sm">
       Example chat
     </figcaption>
   </figure>

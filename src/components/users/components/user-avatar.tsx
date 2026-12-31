@@ -1,12 +1,13 @@
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { avatarColor } from "@/components/users/lib/avatar-color";
 import type { User } from "@/domain/entities/users/user";
 import { cn } from "@/lib/utils";
 import { usePresenceStore } from "@/store/use-presence-store";
 
 const SIZES = {
-  xs: "size-5 text-[0.5rem]",
+  xs: "size-5 text-[0.625rem]",
   sm: "size-6 text-[0.625rem]",
   md: "size-10 text-sm",
   lg: "size-20 text-2xl",
@@ -47,8 +48,13 @@ export const UserAvatar = ({
           referrerPolicy="no-referrer"
           className="object-cover"
         />
-        <AvatarFallback className="bg-avatar text-foreground text-[length:inherit] font-semibold">
-          {initialsOf(user.name)}
+        <AvatarFallback
+          className={cn(
+            "text-[length:inherit] font-semibold text-white",
+            avatarColor(user.email ?? user.name ?? ""),
+          )}
+        >
+          {initialsOf(user.name).slice(0, size === "xs" ? 1 : 2)}
         </AvatarFallback>
       </Avatar>
       {showPresence && isOnline && (

@@ -25,11 +25,11 @@ To add one, copy the SVG from pikaicons.com into a new `<name>-icon.tsx` that ma
 
 ## Which overlay
 
-| Need | Use |
-| --- | --- |
-| A form | `Dialog` |
-| Details beside the chat | `Sheet` |
-| Confirm something permanent | `AlertDialog` |
+| Need                        | Use                                           |
+| --------------------------- | --------------------------------------------- |
+| A form                      | `Dialog`                                      |
+| Details of a chat           | Panel beside it from `xl`, `Sheet` below that |
+| Confirm something permanent | `AlertDialog`                                 |
 
 An open modal blocks clicks outside it, including Cloudinary's photo picker. `profile-template.tsx` hides its dialog while the picker is open. Do the same for any upload started from a dialog.
 

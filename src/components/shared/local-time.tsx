@@ -1,9 +1,8 @@
 "use client";
 
 import { format } from "date-fns";
-import { useSyncExternalStore } from "react";
 
-const subscribe = () => () => {};
+import { useIsBrowser } from "@/components/shared/use-is-browser";
 
 /** Formats a date in the reader's time zone, which the server cannot know. */
 export const LocalTime = ({
@@ -12,18 +11,17 @@ export const LocalTime = ({
   className,
 }: {
   date: Date;
-  pattern: string;
+  /** A date-fns pattern, or a function for wording that depends on today. */
+  pattern: string | ((date: Date) => string);
   className?: string;
 }) => {
-  const isBrowser = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
+  const isBrowser = useIsBrowser();
+  const text = () =>
+    typeof pattern === "string" ? format(date, pattern) : pattern(date);
 
   return (
     <time dateTime={date.toISOString()} className={className}>
-      {isBrowser ? format(date, pattern) : ""}
+      {isBrowser ? text() : ""}
     </time>
   );
 };

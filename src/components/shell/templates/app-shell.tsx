@@ -49,7 +49,13 @@ export const AppShell = ({
               isActive: pathname.startsWith("/users"),
             },
           ]}
-          profile={<UserAvatar user={currentUser} size="sm" />}
+          profile={
+            <UserAvatar
+              user={currentUser}
+              size="sm"
+              className="rounded-full lg:ring-2 lg:ring-white"
+            />
+          }
           onOpenProfile={() => setIsProfileOpen(true)}
           onSignOut={() => signOut({ callbackUrl: "/" })}
           isHiddenOnMobile={Boolean(conversationId)}
